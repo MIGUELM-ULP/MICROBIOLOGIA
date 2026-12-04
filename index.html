@@ -1,0 +1,1124 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integración de resultados de laboratorio</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap');
+
+:root {
+  --navy: #102b46;
+  --blue: #0876a9;
+  --green: #16865f;
+  --light: #eaf6f2;
+  --white: #ffffff;
+  --gray: #526779;
+  --border: #dce8e8;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #e9f0f4;
+  color: var(--navy);
+  overflow: hidden;
+}
+
+.presentation {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+.slide {
+  display: none;
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  height: min(760px, 88vh);
+  min-height: 440px;
+  background: white;
+  border-radius: 22px;
+  overflow-y: auto;
+  padding: 55px 65px 75px;
+  box-shadow: 0 18px 55px rgba(16,43,70,.13);
+  animation: appear .35s ease;
+}
+
+.slide.active {
+  display: block;
+}
+
+@keyframes appear {
+  from {opacity:0; transform:translateY(10px);}
+  to {opacity:1; transform:translateY(0);}
+}
+
+.slide::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 7px;
+  background: linear-gradient(90deg,var(--green),var(--blue));
+}
+
+/* TITULOS Y SUBTITULOS */
+
+.kicker {
+  display: inline-block;
+  color: #08754f;
+  background: #d9f3e7;
+  border: 1px solid #a8dfc5;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 17px;
+}
+
+h1,h2,h3 {
+  font-family: 'Montserrat',sans-serif;
+}
+
+h2 {
+  color: #102b46;
+  font-size: clamp(25px,3vw,38px);
+  margin-bottom: 16px;
+  line-height: 1.25;
+}
+
+.subtitle {
+  color: #36576e;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.7;
+  margin-bottom: 28px;
+  padding-left: 15px;
+  border-left: 4px solid #16865f;
+  background: #f0f8f5;
+  padding: 12px 15px;
+  border-radius: 0 9px 9px 0;
+}
+
+p {
+  line-height: 1.7;
+  color: #43566a;
+  font-size: 15px;
+}
+
+strong {
+  color: var(--navy);
+}
+
+ul {
+  padding-left: 22px;
+  margin-top: 12px;
+}
+
+li {
+  color: #43566a;
+  line-height: 1.7;
+  margin-bottom: 9px;
+  font-size: 14px;
+}
+
+/* PORTADA */
+
+.cover {
+  background:
+    radial-gradient(circle at 85% 20%,rgba(39,168,121,.17),transparent 30%),
+    radial-gradient(circle at 15% 90%,rgba(23,107,155,.12),transparent 35%),
+    white;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.cover.active {
+  display: flex;
+}
+
+.cover-content {
+  max-width: 850px;
+  width: 100%;
+  text-align: center;
+}
+
+.cover h1 {
+  font-size: clamp(32px,5vw,55px);
+  line-height: 1.15;
+  color: var(--navy);
+  margin: 22px 0;
+}
+
+.cover h1 span {
+  color: var(--green);
+}
+
+.cover p {
+  max-width: 650px;
+  margin: auto;
+  font-size: 17px;
+}
+
+.cover-icon {
+  font-size: 65px;
+  margin-bottom: 10px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 9px 16px;
+  border-radius: 30px;
+  background: #d9f3e7;
+  color: #08754f;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+/* INFORMACION */
+
+.data-grid {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 17px;
+  margin-top: 22px;
+}
+
+.data-card {
+  padding: 21px;
+  background: #f1f8f6;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+
+.data-card .emoji {
+  font-size: 29px;
+  margin-bottom: 12px;
+}
+
+.data-card h3 {
+  font-size: 16px;
+  margin-bottom: 9px;
+  color: #0876a9;
+}
+
+.data-card p {
+  font-size: 13px;
+}
+
+.full-card {
+  margin-top: 20px;
+  background: #eaf6f2;
+  border-left: 5px solid var(--green);
+  border-radius: 10px;
+  padding: 19px 22px;
+}
+
+.full-card h3 {
+  margin-bottom: 10px;
+  font-size: 17px;
+  color: #08754f;
+}
+
+.full-card p {
+  color: #344f63;
+}
+
+/* TABLAS */
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 20px;
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+th {
+  background: #102b46;
+  color: white;
+  padding: 15px 12px;
+  text-align: left;
+}
+
+td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #e0e9ed;
+  color: #42566a;
+}
+
+tr:nth-child(even) td {
+  background: #f1f8f6;
+}
+
+.highlight {
+  background: #d9f3e7;
+  color: #08754f;
+  font-weight: 800;
+  padding: 5px 9px;
+  border-radius: 7px;
+}
+
+/* RESULTADOS */
+
+.result-number {
+  background: linear-gradient(135deg,#e0f5eb,#e3f1fa);
+  padding: 27px;
+  border-radius: 18px;
+  text-align: center;
+  margin: 20px 0;
+  border: 1px solid #cce9dc;
+}
+
+.result-number strong {
+  display: block;
+  font-size: clamp(34px,5vw,52px);
+  color: #08754f;
+  font-family: 'Montserrat',sans-serif;
+}
+
+.result-number span {
+  display: block;
+  margin-top: 7px;
+  color: #36576e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin-top: 20px;
+}
+
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 21px;
+  background: #fbfdfd;
+}
+
+.panel h3 {
+  color: #0876a9;
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+
+/* CONCLUSIONES */
+
+.conclusion {
+  display: flex;
+  gap: 15px;
+  margin: 15px 0;
+  align-items: flex-start;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f0f8f5;
+  border: 1px solid #dceee6;
+}
+
+.conclusion .number {
+  min-width: 32px;
+  height: 32px;
+  background: #16865f;
+  color: white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.conclusion p {
+  font-size: 14px;
+  color: #344f63;
+}
+
+/* ELEMENTOS DECORATIVOS */
+
+.microbe {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin: 25px 0;
+}
+
+.microbe span {
+  display: grid;
+  place-items: center;
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  background: #e5f5ee;
+  font-size: 35px;
+  box-shadow: 0 5px 15px rgba(16,43,70,.07);
+}
+
+.note {
+  color: #81520c;
+  background: #fff5df;
+  border-left: 4px solid #e5a52c;
+  padding: 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 17px;
+}
+
+.note strong {
+  color: #81520c;
+}
+
+.footer {
+  position: absolute;
+  bottom: 22px;
+  left: 65px;
+  right: 65px;
+  color: #64798a;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* CONTROLES */
+
+.controls {
+  position: fixed;
+  bottom: 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--navy);
+  padding: 10px 17px;
+  border-radius: 40px;
+  box-shadow: 0 8px 25px rgba(0,0,0,.2);
+}
+
+.controls button {
+  border: none;
+  background: var(--green);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 25px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.controls button:hover {
+  background: #08754f;
+  transform: scale(1.04);
+}
+
+.controls button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+#counter {
+  color: white;
+  font-size: 13px;
+  min-width: 48px;
+  text-align: center;
+}
+
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: #d5e5e5;
+  z-index: 20;
+}
+
+#progressBar {
+  height: 100%;
+  width: 10%;
+  background: var(--green);
+  transition: width .3s;
+}
+
+/* ADAPTACION A CELULARES */
+
+@media(max-width:700px) {
+  .presentation {padding: 10px;}
+
+  .slide {
+    height: 91vh;
+    padding: 35px 23px 80px;
+    border-radius: 15px;
+  }
+
+  .data-grid,.columns {
+    grid-template-columns: 1fr;
+  }
+
+  .cover h1 {font-size: 34px;}
+
+  .footer {
+    left: 23px;
+    right: 23px;
+  }
+
+  .controls {
+    gap: 7px;
+    padding: 8px 10px;
+  }
+
+  .controls button {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  table {font-size: 11px;}
+  th,td {padding: 10px 7px;}
+}
+
+/* IMPRESION */
+
+@media print {
+  body {overflow:visible;background:white;}
+
+  .presentation {
+    display:block;
+    height:auto;
+    padding:0;
+  }
+
+  .slide,.slide.active,.cover,.cover.active {
+    display:block !important;
+    position:relative;
+    width:100%;
+    max-width:none;
+    height:100vh;
+    box-shadow:none;
+    border-radius:0;
+    page-break-after:always;
+    overflow:hidden;
+  }
+
+  .cover {
+    display:flex !important;
+  }
+
+  .controls,.progress {display:none;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="progress">
+  <div id="progressBar"></div>
+</div>
+
+<main class="presentation">
+
+<!-- DIAPOSITIVA 1: PORTADA -->
+<section class="slide cover active">
+<div class="cover-content">
+
+  <div class="cover-icon">🧫</div>
+
+  <span class="tag">PRESENTACIÓN ACADÉMICA</span>
+
+  <h1>
+    Integración de los
+    <span>resultados</span>
+    de las prácticas de laboratorio
+  </h1>
+
+  <p>
+    Análisis microbiológico, susceptibilidad antimicrobiana
+    e inocuidad alimentaria.
+  </p>
+
+  <div class="microbe">
+    <span>🔬</span>
+    <span>🦠</span>
+    <span>🧪</span>
+  </div>
+
+  <div class="full-card" style="text-align:left">
+
+    <h3 style="text-align:center;font-size:19px;margin-bottom:15px">
+      INFORMACIÓN ACADÉMICA
+    </h3>
+
+    <p><strong>Integrantes:</strong></p>
+    <p>• Miguel Moscoso</p>
+    <p>• Juane Bonilla</p>
+    <p>• Laura Fajardo</p>
+    <p>• Manuela Pardo</p>
+
+    <br>
+
+    <p><strong>Asignatura:</strong> Microbiología</p>
+    <p><strong>Docente:</strong> Keren Arango</p>
+    <p><strong>Universidad:</strong> LIBRE - PEREIRA</p>
+    <p><strong>Fecha:</strong> 04/12/2026</p>
+
+  </div>
+</div>
+</section>
+
+<!-- DIAPOSITIVA 2 -->
+<section class="slide">
+<div class="kicker">01 / INTRODUCCIÓN</div>
+
+<h2>Contextualización de las prácticas</h2>
+
+<p class="subtitle">
+Las prácticas permitieron evaluar diferentes aspectos relacionados con la microbiología y la inocuidad alimentaria.
+</p>
+
+<div class="data-grid">
+
+<div class="data-card">
+<div class="emoji">💊</div>
+<h3>Antibiograma</h3>
+<p>Evaluación del comportamiento de microorganismos frente a diferentes sustancias.</p>
+</div>
+
+<div class="data-card">
+<div class="emoji">🍚</div>
+<h3>Control microbiológico de alimentos</h3>
+<p>Identificación y cuantificación del crecimiento microbiano en una matriz alimentaria.</p>
+</div>
+
+<div class="data-card">
+<div class="emoji">🧑‍🔬</div>
+<h3>Evaluación de manipuladores</h3>
+<p>Identificación de microorganismos presentes en muestras relacionadas con la manipulación de alimentos.</p>
+</div>
+
+<div class="data-card">
+<div class="emoji">🎯</div>
+<h3>Objetivo general</h3>
+<p>Integrar y analizar los resultados, identificando la presencia de microorganismos y su importancia en la seguridad alimentaria.</p>
+</div>
+
+</div>
+<div class="footer"><span>MICROBIOLOGÍA E INOCUIDAD</span><span>02 / 10</span></div>
+</section>
+
+<!-- DIAPOSITIVA 3 -->
+<section class="slide">
+<div class="kicker">02 / PRIMERA PRÁCTICA</div>
+
+<h2>Evaluación de la susceptibilidad antimicrobiana</h2>
+
+<p class="subtitle">
+Prueba de antibiograma: observación del posible efecto inhibitorio de diferentes sustancias.
+</p>
+
+<div class="columns">
+
+<div class="panel">
+<h3>🧪 Sustancias evaluadas</h3>
+<ul>
+<li>Vinagre.</li>
+<li>Bicarbonato.</li>
+<li>Alcohol.</li>
+<li>Control.</li>
+</ul>
+</div>
+
+<div class="panel">
+<h3>🦠 Microorganismos evaluados</h3>
+<ul>
+<li>Gram positivo: <em>Staphylococcus</em>.</li>
+<li>Gram negativo: <em>Escherichia coli</em>.</li>
+</ul>
+</div>
+
+</div>
+
+<div class="full-card">
+<h3>¿Qué se buscaba observar?</h3>
+<p>
+La posible inhibición del crecimiento microbiano alrededor de los discos que contenían las sustancias evaluadas.
+</p>
+</div>
+
+<div class="note">
+La formación de un halo de inhibición puede indicar que existe un efecto inhibitorio sobre el microorganismo. Su interpretación depende del método y de los criterios utilizados.
+</div>
+
+<div class="footer"><span>PRUEBA DE ANTIBIOGRAMA</span><span>03 / 10</span></div>
+</section>
+
+<!-- DIAPOSITIVA 4 -->
+<section class="slide">
+<div class="kicker">03 / RESULTADOS</div>
+
+<h2>Resultados obtenidos en el antibiograma</h2>
+
+<p class="subtitle">
+Comparación de las sustancias evaluadas frente a los dos microorganismos.
+</p>
+
+<table>
+<thead>
+<tr>
+<th>Sustancia</th>
+<th><em>Staphylococcus</em></th>
+<th><em>E. coli</em></th>
+</tr>
+</thead>
+
+<tbody>
+<tr><td>Vinagre</td><td>Indeterminado</td><td>Indeterminado</td></tr>
+<tr><td>Bicarbonato</td><td>Indeterminado</td><td>Indeterminado</td></tr>
+<tr><td>Alcohol</td><td>Indeterminado</td><td>Indeterminado</td></tr>
+<tr><td>Control</td><td>Indeterminado</td><td>Indeterminado</td></tr>
+</tbody>
+</table>
+
+<div class="full-card">
+<h3>⚠️ Hallazgo importante</h3>
+<p>
+Durante el procedimiento se retiraron accidentalmente los discos del cultivo cuando debían permanecer en él. Posteriormente, fue necesario incorporarlos nuevamente.
+</p>
+</div>
+
+<div class="note">
+<strong>Interpretación:</strong> Esta alteración pudo afectar la confiabilidad de los resultados. Por esta razón, no fue posible establecer una clasificación concluyente de la susceptibilidad antimicrobiana.
+</div>
+
+<div class="footer"><span>ANÁLISIS DE RESULTADOS</span><span>04 / 10</span></div>
+</section>
+
+<!-- DIAPOSITIVA 5 -->
+<section class="slide">
+<div class="kicker">04 / SEGUNDA PRÁCTICA</div>
+
+<h2>Evaluación microbiológica de alimentos</h2>
+
+<p class="subtitle">
+Análisis de la calidad microbiológica de una matriz alimentaria.
+</p>
+
+<div class="data-grid">
+
+<div class="data-card">
+<div class="emoji">🍚</div>
+<h3>Alimento analizado</h3>
+<p>Arroz.</p>
+</div>
+
+<div class="data-card">
+<div class="emoji">🔬</div>
+<h3>Procedimiento</h3>
+<p>Evaluación de presencia o ausencia de crecimiento microbiano y recuento de colonias.</p>
+</div>
+
+</div>
+
+<div class="full-card">
+<h3>¿Qué son las UFC/g?</h3>
+<p>
+Las Unidades Formadoras de Colonias por gramo permiten expresar la cantidad estimada de microorganismos capaces de formar colonias en una muestra de alimento.
+</p>
+</div>
+
+<div class="columns">
+
+<div class="panel">
+<h3>Importancia del análisis</h3>
+<p>Permite identificar contaminación microbiana y aportar información sobre las condiciones de higiene, manipulación y conservación.</p>
+</div>
+
+<div class="panel">
+<h3>Finalidad</h3>
+<p>Obtener información sobre la calidad microbiológica de los alimentos evaluados.</p>
+</div>
+
+</div>
+
+<div class="footer"><span>CONTROL MICROBIOLÓGICO DE ALIMENTOS</span><span>05 / 10</span></div>
+</section>
+
+<!-- DIAPOSITIVA 6 -->
+<section class="slide">
+<div class="kicker">05 / RESULTADOS</div>
+
+<h2>Resultados obtenidos en el arroz</h2>
+
+<p class="subtitle">
+Evidencia del crecimiento microbiano en la muestra analizada.
+</p>
+
+<div class="result-number">
+<strong>+3000 UFC/g</strong>
+<span>Crecimiento incontable reportado</span>
+</div>
+
+<div class="data-grid">
+
+<div class="data-card">
+<h3>🍚 Alimento</h3>
+<p>Arroz.</p>
+</div>
+
+<div class="data-card">
+<h3>🦠 Resultado</h3>
+<p>Presencia de crecimiento microbiano.</p>
+</div>
+
+</div>
+
+<div class="full-card">
+<h3>Interpretación de los resultados</h3>
+<ul>
+<li>Se evidenció crecimiento microbiano en la muestra.</li>
+<li>La cantidad de colonias fue demasiado elevada para realizar un recuento convencional confiable.</li>
+<li>El resultado evidencia una carga microbiana considerable en el arroz analizado.</li>
+</ul>
+</div>
+
+<div class="note">
+Este resultado no permite identificar qué microorganismos estaban presentes ni determinar por sí solo si eran patógenos.
+</div>
+
+<div class="footer"><span>RESULTADOS DEL ALIMENTO</span><span>06 / 10</span></div>
+</section>
+
+<!-- DIAPOSITIVA 7 -->
+<section class="slide">
+<div class="kicker">06 / TERCERA PRÁCTICA</div>
+
+<h2>Análisis microbiológico de manipuladores</h2>
+
+<p class="subtitle">
+Evaluación de muestras de tres estudiantes para identificar la presencia de microorganismos y estimar el recuento de colonias.
+</p>
+
+<div class="microbe">
+<span>🧑‍🔬</span>
+<span>🧫</span>
+<span>🧼</span>
+</div>
+
+<div class="data-grid">
+
+<div class="data-card">
+<h3>01. Identificación</h3>
+<p>Reconocer la presencia de microorganismos en las muestras analizadas.</p>
+</div>
+
+<div class="data-card">
+<h3>02. Recuento</h3>
+<p>Estimar la cantidad de colonias observadas en cada muestra.</p>
+</div>
+
+<div class="data-card">
+<h3>03. Higiene</h3>
+<p>Reconocer aspectos relacionados con las condiciones de manipulación.</p>
+</div>
+
+<div class="data-card">
+<h3>04. Prevención</h3>
+<p>Identificar oportunidades de mejora en las prácticas de higiene alimentaria.</p>
+</div>
+
+</div>
+
+<div class="full-card">
+<h3>¿Por qué es importante?</h3>
+<p>
+Los manipuladores pueden participar en la transferencia de microorganismos a los alimentos. Por ello, mantener buenas prácticas de higiene ayuda a prevenir la contaminación.
+</p>
+</div>
+
+<div class="footer"><span>EVALUACIÓN DE MANIPULADORES</span><span>07 / 10</span></div>
+</section>
+
+<!-- DIAPOSITIVA 8 -->
+<section class="slide">
+<div class="kicker">07 / RESULTADOS</div>
+
+<h2>Resultados del análisis microbiológico</h2>
+
+<p class="subtitle">
+Comparación del crecimiento microbiano observado en las tres muestras.
+</p>
+
+<table>
+<thead>
+<tr>
+<th>Estudiante</th>
+<th>Presencia microbiana</th>
+<th>Recuento aproximado</th>
+</tr>
+</thead>
+
+<tbody>
+<tr>
+<td>Manuela Pardo</td>
+<td><span class="highlight">Sí</span></td>
+<td>150-190 UFC</td>
+</tr>
+
+<tr>
+<td>Miguel Ángel Moscoso</td>
+<td><span class="highlight">Sí</span></td>
+<td>110-150 UFC</td>
+</tr>
+
+<tr>
+<td>Laura Sofía Fajardo</td>
+<td><span class="highlight">Sí</span></td>
+<td>40-55 UFC</td>
+</tr>
+</tbody>
+</table>
+
+<div class="full-card">
+<h3>Interpretación de los resultados</h3>
+<ul>
+<li>Los tres estudiantes presentaron crecimiento microbiano.</li>
+<li>Manuela presentó el mayor recuento aproximado.</li>
+<li>Miguel presentó un recuento intermedio.</li>
+<li>Laura presentó el menor recuento aproximado.</li>
+<li>Todos los resultados se reportaron por debajo de 300 UFC en el documento.</li>
+</ul>
+</div>
+
+<div class="note">
+Un menor recuento no significa necesariamente que exista una higiene adecuada. Para establecerlo se requieren criterios microbiológicos de referencia y conocer el tipo de muestra y el método utilizado. El documento reporta UFC/g, aunque la naturaleza de la muestra no está claramente especificada.
+</div>
+
+<div class="footer"><span>COMPARACIÓN DE MUESTRAS</span><span>08 / 10</span></div>
+</section>
+
+<!-- DIAPOSITIVA 9 -->
+<section class="slide">
+<div class="kicker">08 / INTEGRACIÓN</div>
+
+<h2>Análisis general de las prácticas</h2>
+
+<p class="subtitle">
+Relación entre los tres procedimientos y sus principales hallazgos.
+</p>
+
+<table>
+<thead>
+<tr>
+<th>Práctica</th>
+<th>Hallazgo principal</th>
+</tr>
+</thead>
+
+<tbody>
+<tr>
+<td><strong>Antibiograma</strong></td>
+<td>Resultados indeterminados por alteración del procedimiento.</td>
+</tr>
+
+<tr>
+<td><strong>Control de alimentos</strong></td>
+<td>Arroz con crecimiento incontable superior a 3000 UFC/g.</td>
+</tr>
+
+<tr>
+<td><strong>Manipuladores</strong></td>
+<td>Presencia microbiana en las tres muestras analizadas.</td>
+</tr>
+</tbody>
+</table>
+
+<div class="full-card">
+<h3>🔎 Análisis integrado</h3>
+
+<p>
+Los resultados muestran la importancia del control microbiológico tanto en los alimentos como en las personas que participan en su manipulación.
+</p>
+
+<br>
+
+<p>
+Además, evidencian que la correcta ejecución de los procedimientos de laboratorio es fundamental para obtener resultados confiables e interpretables.
+</p>
+</div>
+
+<div class="data-grid">
+
+<div class="data-card">
+<h3>Higiene</h3>
+<p>Importancia de las buenas prácticas de manipulación.</p>
+</div>
+
+<div class="data-card">
+<h3>Control</h3>
+<p>Necesidad de evaluar las condiciones microbiológicas.</p>
+</div>
+
+</div>
+
+<div class="footer"><span>ANÁLISIS INTEGRADO</span><span>09 / 10</span></div>
+</section>
+
+<!-- DIAPOSITIVA 10 -->
+<section class="slide">
+<div class="kicker">09 / CIERRE</div>
+
+<h2>Conclusiones</h2>
+
+<p class="subtitle">
+Principales aprendizajes obtenidos durante las prácticas de laboratorio.
+</p>
+
+<div class="conclusion">
+<div class="number">1</div>
+<p>
+El antibiograma permitió reconocer la importancia de evaluar la susceptibilidad microbiana, aunque las alteraciones durante el procedimiento impidieron obtener resultados concluyentes.
+</p>
+</div>
+
+<div class="conclusion">
+<div class="number">2</div>
+<p>
+El análisis del arroz evidenció una carga microbiana elevada, con un crecimiento incontable superior a 3000 UFC/g.
+</p>
+</div>
+
+<div class="conclusion">
+<div class="number">3</div>
+<p>
+En las muestras de los tres manipuladores se identificó presencia de microorganismos, con recuentos aproximados inferiores a 300 UFC según el documento.
+</p>
+</div>
+
+<div class="conclusion">
+<div class="number">4</div>
+<p>
+Las prácticas permitieron reconocer la importancia de la higiene, la manipulación adecuada de alimentos y el control microbiológico para contribuir a la inocuidad alimentaria.
+</p>
+</div>
+
+<div class="result-number">
+<strong>¡Gracias!</strong>
+<span>Preguntas y comentarios</span>
+</div>
+
+<div class="footer"><span>INTEGRACIÓN DE RESULTADOS</span><span>10 / 10</span></div>
+</section>
+
+</main>
+
+<!-- BOTONES DE NAVEGACIÓN -->
+
+<div class="controls">
+<button id="prev" onclick="changeSlide(-1)">❮ Anterior</button>
+
+<span id="counter">1 / 10</span>
+
+<button id="next" onclick="changeSlide(1)">Siguiente ❯</button>
+
+<button onclick="fullScreen()" title="Pantalla completa">⛶</button>
+</div>
+
+<script>
+
+let currentSlide = 0;
+
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+
+function showSlide(index) {
+
+  if (index < 0 || index >= total) return;
+
+  slides.forEach((slide, i) => {
+
+    slide.classList.toggle('active', i === index);
+
+    if (i === index) {
+      slide.scrollTop = 0;
+    }
+
+  });
+
+  currentSlide = index;
+
+  document.getElementById('counter').textContent =
+    `${currentSlide + 1} / ${total}`;
+
+  document.getElementById('progressBar').style.width =
+    `${((currentSlide + 1) / total) * 100}%`;
+
+  document.getElementById('prev').disabled =
+    currentSlide === 0;
+
+  document.getElementById('next').disabled =
+    currentSlide === total - 1;
+
+}
+
+function changeSlide(direction) {
+  showSlide(currentSlide + direction);
+}
+
+document.addEventListener('keydown', function(event) {
+
+  if (event.key === 'ArrowRight' || event.key === ' ') {
+    event.preventDefault();
+    changeSlide(1);
+  }
+
+  if (event.key === 'ArrowLeft') {
+    changeSlide(-1);
+  }
+
+  if (event.key === 'Home') {
+    showSlide(0);
+  }
+
+  if (event.key === 'End') {
+    showSlide(total - 1);
+  }
+
+});
+
+function fullScreen() {
+
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen?.();
+  } else {
+    document.exitFullscreen?.();
+  }
+
+}
+
+showSlide(0);
+
+</script>
+
+</body>
+</html>
